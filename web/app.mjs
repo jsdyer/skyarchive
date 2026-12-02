@@ -1,3 +1,5 @@
+import {comparisonTool} from './comparison.mjs';
+let compareRecord;
 const ids = id => document.getElementById(id);
 const form = ids('filters');
 const facets = ['a', 'b', 'c'];
@@ -46,14 +48,6 @@ function details(record) {
   }
   ids('detail-fields').replaceChildren(...Object.entries(record.fields || {}).flatMap(([name, value]) => value === '' || value == null ? [] : [node('dt', name), node('dd', value)]));
   ids('detail-links').replaceChildren(...record.links.map(item => link(item.label, item.url)).filter(Boolean));
-  const matches = record.compare ? catalog.records.filter(other => other.compare === record.compare).sort((a, b) => a.date.localeCompare(b.date)) : [];
-  ids('history').hidden = matches.length < 2;
-  ids('history-list').replaceChildren(...matches.map(other => {
-    const row = node('li', `${labelDate(other.date)} · ${other.highlight} · `);
-    const citation = link(other.fields['Order'], other.links[0].url);
-    if (citation) row.append(citation);
-    return row;
-  }));
   dialog.showModal();
 }
 function card(record) {
@@ -69,7 +63,11 @@ function card(record) {
   detail.type = 'button';
   detail.setAttribute('aria-label', `Details for ${record.title}`);
   detail.addEventListener('click', () => details(record));
-  actions.append(detail);
+  const compare = node('button', 'Compare');
+  compare.type = 'button';
+  compare.setAttribute('aria-label', 'Compare observation ' + record.fields['Observation ID']);
+  compare.addEventListener('click', () => compareRecord(record));
+  actions.append(detail, compare);
   const source = link('Source ↗', record.links[0]?.url);
   if (source) actions.append(source);
   result.append(actions);
@@ -98,8 +96,10 @@ function refresh(resetPage = true) {
   ids('next').disabled = page >= pages;
 }
 function exportCsv() {
-  const rows = [['Title', 'Primary filter', 'Secondary filter', 'Additional filter', 'Date', 'Value', 'Summary', 'Source URL'],
-    ...visible.map(r => [r.title, r.a, r.b, r.c, r.date, r.highlight, r.summary, r.links[0]?.url])];
+  const fields = ['Observation ID','Collection','Telescope','Instrument','Product type','Observation start (UTC)',
+    'Right ascension','Declination','Wavelength range','Exposure'];
+  const rows = [['Target', ...fields, 'Archive preview', 'FITS product'],
+    ...visible.map(r => [r.title, ...fields.map(key => r.fields[key]), r.preview, r.links.find(l => l.label.includes('FITS'))?.url])];
   const escape = value => {
     const text = String(value ?? '');
     const safe = /^[\s]*[=+\-@]/.test(text) ? "'" + text : text;
@@ -145,6 +145,7 @@ function setup(data) {
     button.addEventListener('click', () => { form.reset(); query.value = example; refresh(); });
     ids('quick').append(button);
   });
+  compareRecord = comparisonTool(data.records);
   form.hidden = false;
   refresh();
 }

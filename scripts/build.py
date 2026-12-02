@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fetch bounded MAST Table Access Protocol snapshots and build the browser index."""
 import argparse
+from pillar_page import publish
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
@@ -19,6 +20,11 @@ POLICY = "https://archive.stsci.edu/publishing/data-use"
 TAP_DOC = "https://archive.stsci.edu/contents/newsletters/may-2025/mast-vo-tap-changes-async-vao-stsci-edu-leaving-june-26"
 SEED = ROOT / "data/snapshot.json"
 UA = "CoolCode Sky Archive (https://coolcode.ca/skyarchive/)"
+PILLARS = "M16 · Pillars of Creation"
+PILLAR_IDS = (
+    "hst_13926_07_wfc3_uvis_f502n", "hst_13926_03_wfc3_ir_f110w", "hst_13926_03_wfc3_ir_f160w",
+    "jw02739-o002_t001_miri_f770w", "jw02739-o002_t001_miri_f1500w", "jw02739-o001_t001_nircam_clear-f187n",
+)
 TARGETS = {
     "M31 · Andromeda Galaxy": "target_name='M31' AND obs_collection='HLA'",
     "M42 · Orion Nebula": "target_name='M42' AND obs_collection='HST'",
@@ -28,6 +34,7 @@ TARGETS = {
         "s_ra > 84.60 AND s_ra < 84.80 AND s_dec > -69.2 AND s_dec < -69.00 "
         "AND obs_collection='JWST' AND calib_level=3"
     ),
+    PILLARS: "obs_id IN (" + ", ".join(f"'{identifier}'" for identifier in PILLAR_IDS) + ")",
 }
 COLUMNS = (
     "obs_id, obs_collection, target_name, instrument_name, t_min, t_exptime, s_ra, s_dec, "
@@ -136,13 +143,15 @@ def build_snapshot(fixture_dir=None):
         try:
             if fixture_dir:
                 ix = list(TARGETS).index(target)
-                filenames = ["usable-andromeda", "usable-orion", "usable-southern-ring", "usable-cosmic-cliffs", "usable-tarantula"]
+                filenames = ["usable-andromeda", "usable-orion", "usable-southern-ring", "usable-cosmic-cliffs", "usable-tarantula", "usable-pillars"]
                 payload = json.loads((fixture_dir / filenames[ix]).read_text())
                 header = [column["name"] for column in payload["info"]]
                 raw = [dict(zip(header, row, strict=True)) for row in payload["data"]]
             else:
                 raw = mast_rows(where)
             rows = group_records(target, raw)
+            if target == PILLARS and {r["fields"]["Observation ID"] for r in rows} != set(PILLAR_IDS):
+                raise ValueError("Pillars comparison requires its six selected public records")
             print(f"{target}: {len(rows)} observations with public previews", flush=True)
             return rows
         except (OSError, KeyError, TypeError, ValueError) as error:
@@ -179,7 +188,7 @@ def main():
     count = len(snapshot["records"])
     catalog = {
         "slug": "skyarchive", "coverage": f"{count} observations · {len(TARGETS)} targets", **snapshot,
-        "facets": ["Telescope", "Product type", "Target"], "examples": ["Andromeda", "Orion", "Tarantula", "Webb"],
+        "facets": ["Telescope", "Product type", "Target"], "examples": ["Andromeda", "Orion", "Tarantula", "Pillars", "Webb"],
         "method": ("Serving the verified snapshot because this build used its offline fallback. " if fallback else "")
                   + "Indexed metadata and original preview links credit NASA, ESA, CSA and STScI as appropriate. "
                   "The application checks anonymous preview access when refreshing. A linked FITS product may be "
@@ -193,6 +202,7 @@ def main():
     dist = ROOT / "dist"
     shutil.copytree(ROOT / "web", dist, dirs_exist_ok=True)
     (dist / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")))
+    publish(dist, snapshot["records"])
     print(f"Sky Archive: {count} verified observation entries")
 
 

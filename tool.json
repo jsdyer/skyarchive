@@ -1,7 +1,7 @@
 {
   "id": "skyarchive",
   "title": "Sky Archive Explorer",
-  "description": "Find selected Hubble and Webb observations and open the original archive records.",
+  "description": "Compare selected Hubble and Webb observations by instrument, exposure and wavelength, then open their MAST previews and FITS products.",
   "category": "field-kit",
   "tags": [
     "mast",
@@ -20,7 +20,13 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "The MAST archive supplies selected Hubble and Webb observations of five targets.",
+    "detail": "The MAST archive supplies selected Hubble and Webb observations of six targets.",
     "cadence": "Weekly"
-  }
+  },
+  "use_cases": [
+    {
+      "title": "Pillars of Creation observations by Hubble and Webb",
+      "path": "pillars-of-creation/"
+    }
+  ]
 }

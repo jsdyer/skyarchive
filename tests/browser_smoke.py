@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import json, re, shutil, tempfile, threading
+import csv, json, os, re, shutil, tempfile, threading
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +18,7 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch()
+                browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
                 page=browser.new_page(viewport={'width':1280,'height':900})
                 errors=[];failed=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
@@ -33,6 +33,27 @@ def main():
                 expect(page.locator('#records article')).to_have_count(0)
                 page.locator('#query').fill('Orion')
                 expect(page.locator('#records article').first).to_be_visible()
+                with page.expect_download() as dl:
+                    page.locator('#export').click()
+                with Path(dl.value.path()).open(newline='') as stream:
+                    exported = list(csv.DictReader(stream))
+                assert exported and all('Orion' in row['Target'] and row['Observation ID'] for row in exported)
+                page.get_by_role('link', name='Explore Hubble and Webb observations of the Pillars of Creation').click()
+                expect(page.locator('tbody tr')).to_have_count(6)
+                page.get_by_role('link', name='Compare Hubble’s F110W and F160W infrared observations').click()
+                hst = 'hst_13926_03_wfc3_ir_f110w'
+                webb = 'jw02739-o002_t001_miri_f770w'
+                expect(page.locator('#pair-left')).to_have_value(hst)
+                expect(page.locator('#pair-right')).to_have_value('hst_13926_03_wfc3_ir_f160w')
+                page.locator('#pair-right').select_option(webb)
+                expect(page.locator('#compare tbody')).to_contain_text('MIRI/IMAGE')
+                expect(page.locator('#pair-link')).to_have_attribute('href',re.compile(webb))
+                page.reload()
+                expect(page.locator('#pair-left')).to_have_value(hst)
+                expect(page.locator('#pair-right')).to_have_value(webb)
+                page.locator('#query').fill(hst)
+                page.get_by_role('button', name='Compare observation ' + hst, exact=True).click()
+                expect(page.locator('#pair-right')).to_be_focused()
                 for width,height in [(1280,900),(390,844),(320,700)]:
                     page.set_viewport_size({'width':width,'height':height})
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'horizontal overflow at {width}px'
