@@ -29,6 +29,28 @@ def main():
                 assert response.ok
                 expect(page.locator('h1')).to_be_visible()
                 expect(page.locator('#records article').first).to_be_visible()
+                page.set_viewport_size({'width':320,'height':700})
+                page.locator('#next').click()
+                page.locator('#facet-a').select_option('Webb (JWST)')
+                for name in ['Andromeda', 'Orion', 'Whirlpool', 'Horsehead']:
+                    chip = page.get_by_role('button', name=name, exact=True)
+                    chip.click()
+                    expect(chip).to_have_attribute('aria-pressed','true')
+                    expect(page.locator('#query')).to_have_value(name)
+                    expect(page.locator('#facet-a')).to_have_value('')
+                    expect(page.locator('#status')).to_be_in_viewport()
+                    expect(page.locator('#records h3').first).to_contain_text(name)
+                    assert 'q=' + name in page.url
+                page.reload()
+                expect(page.locator('#records h3').first).to_contain_text('Horsehead')
+                page.get_by_role('button', name='Reset', exact=True).click()
+                expect(page.locator('#query')).to_have_value('')
+                expect(page.locator('#records article')).to_have_count(18)
+                assert 'q=' not in page.url
+                page.set_viewport_size({'width':1280,'height':900})
+                page.locator('#query').fill('Messier 1')
+                titles = page.locator('#records h3').all_text_contents()
+                assert titles and all('Crab Nebula' in title for title in titles)
                 page.locator('#query').fill('No matching fixture')
                 expect(page.locator('#records article')).to_have_count(0)
                 page.locator('#query').fill('Orion')

@@ -1,10 +1,10 @@
 # Sky Archive
 
 <!-- coolcode:guide -->
-Search the selected observation index, inspect a record’s dates and instruments, and request its source preview or export metadata. Use Search all of MAST for arbitrary targets; the local selection is not the full archive and individual products can require additional attribution.
+Pick a shortcut such as Andromeda or Whirlpool, or browse all sky fields under Target. Open Details for the original preview and coordinates. Share a filtered search by copying its address, compare two observations or export the selection. Use Search all of MAST for arbitrary targets; the local selection is not the full archive and individual products can require additional attribution.
 <!-- /coolcode:guide -->
 
-Explore a small, verified index of observations from the James Webb Space Telescope and the Hubble Space Telescope, including Hubble Legacy Archive entries. Find Andromeda, Orion, the Southern Ring Nebula, the Cosmic Cliffs, the Tarantula Nebula and the Pillars of Creation. Search by observed target, instrument, product type or observation ID. Inspect dates, coordinates, exposure and wavelength fields, preview source imagery, and export filtered metadata to CSV.
+Explore a selected index of observations from the James Webb Space Telescope and the Hubble Space Telescope, including Hubble Legacy Archive entries. Browse the Whirlpool Galaxy, Horsehead Nebula, Hercules Cluster, Webb deep field and other targets. Search by observed target, instrument, product type or observation ID. Inspect dates, coordinates, exposure and wavelength fields, preview source imagery, and export filtered metadata to CSV.
 
 For an arbitrary target name or coordinate, select **Search all of MAST** and enter it in the official portal. This selected index fits a static site and uses no cross-origin API call while searching. Image previews are fetched from the source only when requested in a record. The linked FITS file may be large and follow its own access rules. Check the archive's required product attributions before reuse.
 
@@ -16,11 +16,17 @@ Open Compare on any record or choose both observation IDs from the comparison ta
 
 ## Build
 
-- `python3 scripts/build.py` queries the MAST Table Access Protocol service for bounded results, checks anonymous preview URLs, and writes `dist/`. A failed or incomplete refresh builds from the verified local snapshot and displays the dated fallback.
+- `python3 scripts/build.py` queries the MAST Table Access Protocol service for bounded results, checks anonymous preview URLs, and writes `dist/`. A failed or smaller sample retains that field’s dated records from the checked-in snapshot. Other fields can still refresh. The build logs a warning and the page lists saved fields. The watchdog reads the oldest check date in `updated`. The newest check date is `checkedThrough`.
 - `python3 scripts/build.py --offline` builds from the checked-in snapshot.
 - `python3 scripts/build.py --save-snapshot` refreshes the checked-in fallback if all target groups return public previews.
 
-A scheduled GitHub Pages build may use the default command. No API key or account is required. Search and CSV export run in the browser. Serve `dist/` to preview locally.
+The Friday GitHub Pages build runs the default command. We choose the fields manually. Each query reads up to 85 MAST product rows, tests previews for up to 12 observation IDs and keeps up to six observations per field. The Pillars comparison pins six IDs. Samples can change between runs and do not cover every exposure. Coordinate windows can include nearby pointings. Check the MAST target label in Details. No API key or account is required. Search and CSV export run in the browser. Serve `dist/` to preview locally.
+
+## Adding a field
+
+Edit `scripts/fields.py`. Add a unique display name, pointing centre in decimal degrees and archive collection to `FIELDS`, or supply a custom ADQL condition in `TARGETS`. Update `EXAMPLES` for a shortcut. The same file sets the query and sample limits. Keep the six pinned comparison IDs intact.
+
+Run `python3 scripts/build.py --save-snapshot`, review the returned labels and coordinates and run the regression checks below. Commit the configuration and verified snapshot to main. The Pages workflow tests and publishes the build. Update the CoolCode guide and catalogue if coverage changes.
 
 ## Sources
 

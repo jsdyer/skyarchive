@@ -1,6 +1,17 @@
 :root { color-scheme: light; --ink: #202921; --coal: #17211c; --paper: #f2f0e3; --card: #fffef6; --line: #ccd0bb; --signal: #c5ed90; --muted: #515f54; --accent: #33684b; --wash: #e9eddb; --mono: "IBM Plex Mono", "DejaVu Sans Mono", Consolas, monospace; --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; }
 .tariffxray { --signal: #f2ce91; --accent: #805a24; --wash: #f0ead8; }
-.skyarchive { --signal: #aee9dc; --accent: #256e61; --wash: #e0ede5; }
+.skyarchive {
+  --ink:#19233b; --coal:#101a32; --paper:#f4f6fb; --card:#fff; --line:#cad2e2;
+  --signal:#99e4fa; --accent:#354890; --wash:#e6ebf8; --muted:#48546d;
+}
+.skyarchive header.dark { background:linear-gradient(120deg,#0c162c,#243562 70%,#243055); }
+.skyarchive header nav { border-color:#526182; }
+.skyarchive .hero p { color:#e0e7f7; }
+.skyarchive .snapshot { background:#121d39; border-color:#687fa8; }
+.skyarchive .snapshot p { color:var(--signal); }
+.skyarchive .snapshot span { color:#d1daef; }
+.skyarchive :is(button,input,select) { border-color:#8794ad; }
+
 .patentattic { --signal: #d2ed95; --accent: #4a6830; --wash: #e8eed8; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -74,3 +85,9 @@ dialog::backdrop { background: #14211999; }
 .table-scroll thead { background:var(--wash); }
 .study p { max-width:70ch; }
 .study h2 { margin-top:1.5rem; }
+
+.hint { font-size:.9rem; color:var(--muted); margin:.5rem 0; }
+.quick button { min-height:2.5rem; padding-inline:.8rem; }
+.quick button[aria-pressed="true"] { background:var(--accent); color:white; border-color:var(--accent); }
+#status { overflow-wrap:anywhere; line-height:1.6; }
+.observation-id { margin:0 0 .65rem; font:.76rem/1.5 var(--mono); color:var(--muted); }

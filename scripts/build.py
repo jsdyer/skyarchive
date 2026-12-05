@@ -2,6 +2,7 @@
 """Fetch bounded MAST Table Access Protocol snapshots and build the browser index."""
 import argparse
 from pillar_page import publish
+from fields import EXAMPLES, OBSERVATION_LIMIT, PILLARS, PILLAR_IDS, PRODUCT_LIMIT, SAMPLE_SIZE, TARGETS
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
@@ -9,6 +10,7 @@ from itertools import islice
 import math
 from pathlib import Path
 import shutil
+from time import monotonic
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -20,22 +22,6 @@ POLICY = "https://archive.stsci.edu/publishing/data-use"
 TAP_DOC = "https://archive.stsci.edu/contents/newsletters/may-2025/mast-vo-tap-changes-async-vao-stsci-edu-leaving-june-26"
 SEED = ROOT / "data/snapshot.json"
 UA = "CoolCode Sky Archive (https://coolcode.ca/skyarchive/)"
-PILLARS = "M16 · Pillars of Creation"
-PILLAR_IDS = (
-    "hst_13926_07_wfc3_uvis_f502n", "hst_13926_03_wfc3_ir_f110w", "hst_13926_03_wfc3_ir_f160w",
-    "jw02739-o002_t001_miri_f770w", "jw02739-o002_t001_miri_f1500w", "jw02739-o001_t001_nircam_clear-f187n",
-)
-TARGETS = {
-    "M31 · Andromeda Galaxy": "target_name='M31' AND obs_collection='HLA'",
-    "M42 · Orion Nebula": "target_name='M42' AND obs_collection='HST'",
-    "NGC 3132 · Southern Ring Nebula": "target_name='NGC-3132' AND obs_collection='JWST' AND calib_level=3",
-    "NGC 3324 · Cosmic Cliffs": "target_name='NGC-3324' AND obs_collection='JWST' AND calib_level=3",
-    "30 Doradus · Tarantula Nebula": (
-        "s_ra > 84.60 AND s_ra < 84.80 AND s_dec > -69.2 AND s_dec < -69.00 "
-        "AND obs_collection='JWST' AND calib_level=3"
-    ),
-    PILLARS: "obs_id IN (" + ", ".join(f"'{identifier}'" for identifier in PILLAR_IDS) + ")",
-}
 COLUMNS = (
     "obs_id, obs_collection, target_name, instrument_name, t_min, t_exptime, s_ra, s_dec, "
     "dataproduct_type, access_url, access_format, calib_level, em_min, em_max"
@@ -44,10 +30,10 @@ MJD_EPOCH = datetime(1858, 11, 17, tzinfo=timezone.utc)
 
 
 def mast_rows(where):
-    query = f"SELECT TOP 85 {COLUMNS} FROM ivoa.obscore WHERE {where}"
+    query = f"SELECT TOP {PRODUCT_LIMIT} {COLUMNS} FROM ivoa.obscore WHERE {where}"
     request = Request(TAP + "?" + urlencode({"LANG": "ADQL", "QUERY": query, "FORMAT": "json"}),
                       headers={"User-Agent": UA})
-    with urlopen(request, timeout=16) as response:
+    with urlopen(request, timeout=35) as response:
         data = json.loads(response.read(2_000_000))
     header = [column["name"] for column in data["info"]]
     return [dict(zip(header, row, strict=True)) for row in data["data"]]
@@ -67,7 +53,7 @@ def filename(url):
 def public_preview(url):
     try:
         request = Request(url, headers={"User-Agent": UA}, method="HEAD")
-        with urlopen(request, timeout=6) as response:
+        with urlopen(request, timeout=12) as response:
             return response.headers.get_content_type() in {"image/jpeg", "image/png", "image/gif"}
     except (OSError, URLError, ValueError):
         return False
@@ -86,7 +72,11 @@ def group_records(target, rows):
         if product_id and source_url(row.get("access_url")):
             by_observation.setdefault(product_id, []).append(row)
     checked = []
-    for obs_id, products in islice(by_observation.items(), 12):
+    # Leave time for the other fields and the dated fallback during source outages.
+    deadline = monotonic() + 125
+    for obs_id, products in islice(by_observation.items(), OBSERVATION_LIMIT):
+        if monotonic() >= deadline:
+            break
         previews = [row for row in products if str(row.get("access_format", "")).startswith("image/")
                     and row.get("access_format") != "image/fits"]
         images = sorted(previews, key=lambda row: ("_thumb." not in filename(row["access_url"]), row["access_url"]))
@@ -97,7 +87,7 @@ def group_records(target, rows):
         science_suffixes = ("_i2d.fits", "_s2d.fits", "_s3d.fits", "_drz.fits", "_x1d.fits")
         downloads = sorted(fits_candidates, key=lambda row: (not filename(row["access_url"]).endswith(science_suffixes), row["access_url"]))
         checked.append(summarize(target, obs_id, preview, downloads[0] if downloads else None))
-        if len(checked) == 6:
+        if len(checked) == (len(PILLAR_IDS) if target == PILLARS else SAMPLE_SIZE):
             break
     return checked
 
@@ -137,14 +127,15 @@ def summarize(target, obs_id, row, fits):
     }
 
 
-def build_snapshot(fixture_dir=None):
+def build_snapshot(fixture_dir=None, backup=None):
     def load(item):
         target, where = item
         try:
             if fixture_dir:
                 ix = list(TARGETS).index(target)
                 filenames = ["usable-andromeda", "usable-orion", "usable-southern-ring", "usable-cosmic-cliffs", "usable-tarantula", "usable-pillars"]
-                payload = json.loads((fixture_dir / filenames[ix]).read_text())
+                filename = filenames[ix] if ix < len(filenames) else target.split(" ·")[0] + ".json"
+                payload = json.loads((fixture_dir / filename).read_text())
                 header = [column["name"] for column in payload["info"]]
                 raw = [dict(zip(header, row, strict=True)) for row in payload["data"]]
             else:
@@ -157,39 +148,61 @@ def build_snapshot(fixture_dir=None):
         except (OSError, KeyError, TypeError, ValueError) as error:
             print(f"Could not refresh {target}: {error}", flush=True)
             return []
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    with ThreadPoolExecutor(max_workers=6) as executor:
         groups = list(executor.map(load, TARGETS.items()))
-    if not all(groups):
-        raise ValueError("The refreshed snapshot did not contain every target")
-    return {"updated": datetime.now(timezone.utc).date().isoformat(),
-            "records": [record for group in groups for record in group]}
+    today = datetime.now(timezone.utc).date().isoformat()
+    records, retained = [], []
+    for target, rows in zip(TARGETS, groups, strict=True):
+        saved = [r for r in (backup or {}).get("records", []) if r["title"] == target]
+        if not rows or len(rows) < len(saved):
+            if not saved:
+                raise ValueError(f"No verified observations for {target}")
+            retained.append(target)
+            records.extend(saved)
+            print(f"::warning::Incomplete refresh for {target}. Keeping its dated sample.")
+        else:
+            for record in rows:
+                record["fields"]["Sample checked (UTC)"] = today
+            records.extend(rows)
+    if len({r["fields"]["Observation ID"] for r in records}) != len(records):
+        raise ValueError("Duplicate observation across sky fields")
+    return {"updated": min(r["fields"]["Sample checked (UTC)"] for r in records),
+            "retained": retained, "records": records}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--offline", action="store_true", help="Use the checked-in snapshot.")
-    parser.add_argument("--save-snapshot", action="store_true", help="Save a successfully refreshed source snapshot.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true", help="Use the checked-in snapshot.")
+    mode.add_argument("--save-snapshot", action="store_true", help="Save a successfully refreshed source snapshot.")
     parser.add_argument("--captured-responses", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
-    fallback = args.offline
-    if fallback:
-        snapshot = json.loads(SEED.read_text())
+    seed = json.loads(SEED.read_text())
+    seed_fields = sorted({r["title"] for r in seed["records"]})
+    for record in seed["records"]:
+        record["fields"].setdefault("Sample checked (UTC)", seed["updated"])
+    if args.offline:
+        snapshot = dict(seed, retained=seed_fields)
     else:
-        try:
-            snapshot = build_snapshot(args.captured_responses)
-            if args.save_snapshot:
-                SEED.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
-        except (OSError, ValueError):
-            if args.save_snapshot:
-                raise
-            fallback = True
-            snapshot = json.loads(SEED.read_text())
-            print("MAST refresh incomplete. Using the verified snapshot from " + snapshot["updated"])
+        snapshot = build_snapshot(args.captured_responses, backup=seed)
+        if args.save_snapshot:
+            if snapshot["retained"]:
+                raise ValueError("Refusing to overwrite the snapshot after an incomplete refresh")
+            SEED.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
     count = len(snapshot["records"])
+    field_count = len({r["title"] for r in snapshot["records"]})
+    dates = sorted({r["fields"]["Sample checked (UTC)"] for r in snapshot["records"]})
+    # The VPS freshness probe reads updated. A retained field must remain visible to it.
+    snapshot["updated"], snapshot["checkedThrough"] = dates[0], dates[-1]
+    retained = snapshot["retained"]
+    note = ""
+    if retained:
+        names = "all fields" if len(retained) == field_count else ", ".join(retained)
+        note = f"Saved samples are in use for {names}. See Details for each check date. "
     catalog = {
-        "slug": "skyarchive", "coverage": f"{count} observations · {len(TARGETS)} targets", **snapshot,
-        "facets": ["Telescope", "Product type", "Target"], "examples": ["Andromeda", "Orion", "Tarantula", "Pillars", "Webb"],
-        "method": ("Serving the verified snapshot because this build used its offline fallback. " if fallback else "")
+        "slug": "skyarchive", "coverage": f"{count} observations · {field_count} targets", **snapshot,
+        "facets": ["Telescope", "Product type", "Target"], "examples": EXAMPLES,
+        "method": note
                   + "Indexed metadata and original preview links credit NASA, ESA, CSA and STScI as appropriate. "
                   "The application checks anonymous preview access when refreshing. A linked FITS product may be "
                   "larger or follow its own release rules. Follow the full MAST record and product credits when reusing data.",

@@ -40,6 +40,7 @@ function details(record) {
   ids('detail-title').textContent = record.title;
   ids('detail-summary').textContent = record.summary || '';
   const image = ids('detail-image');
+  ids('preview-error').hidden = true;
   image.hidden = true;
   image.removeAttribute('src');
   if (record.preview) {
@@ -55,9 +56,9 @@ function card(record) {
   result.append(node('p', record.kicker, 'kicker'), node('h3', record.title));
   if (record.summary) result.append(node('p', record.summary, 'para'));
   const facts = node('div', undefined, 'facts');
-  if (record.highlight) facts.append(node('strong', record.highlight, 'highlight'));
+  if (record.fields.Exposure) facts.append(node('strong', record.fields.Exposure + ' exposure', 'highlight'));
   facts.append(node('time', labelDate(record.date)));
-  result.append(facts);
+  result.append(facts, node('p', record.fields['Observation ID'], 'observation-id'));
   const actions = node('div', undefined, 'actions');
   const detail = node('button', 'Details');
   detail.type = 'button';
@@ -76,10 +77,28 @@ function card(record) {
 function refresh(resetPage = true) {
   if (!catalog) return;
   if (resetPage) page = 1;
-  const words = normalize(query.value).split(' ').filter(Boolean);
+  const term = normalize(query.value);
+  const words = term.split(' ').filter(Boolean);
+  // Treat a complete catalogue designation as a field, so M1 does not include M104.
+  const designation = value => normalize(value.split(' · ')[0]).replaceAll(' ', '');
+  const exact = /^((messier|m|ngc|ic|abell|smacs) *[0-9]+|sn *[0-9]+[a-z])$/.test(term)
+    ? term.replace('messier', 'm').replaceAll(' ', '') : '';
+  const exactField = exact && catalog.records.some(r => designation(r.title) === exact);
   const selections = facets.map(key => ids(`facet-${key}`).value);
   const sort = ids('sort').value;
-  visible = catalog.records.filter(record => words.every(word => lookup.get(record).includes(word)) &&
+  const active = selections.some(Boolean) ? '' : normalize(query.value);
+  for (const button of ids('quick').children) {
+    button.setAttribute('aria-pressed', String(active === normalize(button.textContent)));
+  }
+  const url = new URL(location.href);
+  for (const [key, value] of [['q', query.value.trim()], ['scope', selections[0]],
+      ['type', selections[1]], ['target', selections[2]], ['sort', sort === 'recent' ? '' : sort]]) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(null, '', url);
+  visible = catalog.records.filter(record =>
+    (exactField ? designation(record.title) === exact : words.every(word => lookup.get(record).includes(word))) &&
     selections.every((value, index) => !value || value === record[facets[index]]));
   visible.sort((a,b) => sort === 'title' ? a.title.localeCompare(b.title) :
     sort === 'old' ? (a.date || '9999').localeCompare(b.date || '9999') : (b.date || '').localeCompare(a.date || ''));
@@ -88,7 +107,9 @@ function refresh(resetPage = true) {
   const start = (page - 1) * pageSize;
   const end = Math.min(start + pageSize, visible.length);
   ids('records').replaceChildren(...visible.slice(start, end).map(card));
-  ids('status').textContent = visible.length ? `${visible.length.toLocaleString()} matches · showing ${start + 1}–${end}` : 'No matches. Try another search or reset the filters.';
+  const subject = [...selections, query.value.trim()].filter(Boolean).join(' · ');
+  const matches = visible.length === 1 ? '1 match' : visible.length.toLocaleString() + ' matches';
+  ids('status').textContent = visible.length ? `${subject ? subject + ' · ' : ''}${matches} · showing ${start + 1}–${end}` : 'No matches. Try another search or reset the filters.';
   ids('export').disabled = visible.length === 0;
   ids('pagination').hidden = pages < 2;
   ids('page-label').textContent = `Page ${page} of ${pages}`;
@@ -97,7 +118,7 @@ function refresh(resetPage = true) {
 }
 function exportCsv() {
   const fields = ['Observation ID','Collection','Telescope','Instrument','Product type','Observation start (UTC)',
-    'Right ascension','Declination','Wavelength range','Exposure'];
+    'Right ascension','Declination','Wavelength range','Exposure','Target label at MAST','Sample checked (UTC)'];
   const rows = [['Target', ...fields, 'Archive preview', 'FITS product'],
     ...visible.map(r => [r.title, ...fields.map(key => r.fields[key]), r.preview, r.links.find(l => l.label.includes('FITS'))?.url])];
   const escape = value => {
@@ -120,7 +141,10 @@ function setup(data) {
     r.title, r.summary, r.kicker, r.a, r.b, r.c, r.highlight, r.date, r.keywords, ...Object.values(r.fields || {})
   ].join(' '))]));
   ids('coverage').textContent = data.coverage;
-  ids('updated').textContent = `Snapshot ${labelDate(data.updated)}`;
+  const range = data.checkedThrough && data.checkedThrough !== data.updated
+    ? labelDate(data.updated) + ' – ' + labelDate(data.checkedThrough) : labelDate(data.updated);
+  ids('updated').textContent = 'Samples checked ' + range +
+    (data.retained?.length ? ` · ${data.retained.length} saved fields` : '');
   ids('method').textContent = data.method;
   ids('sources').replaceChildren(...data.sources.map(source => {
     const li = node('li');
@@ -137,26 +161,41 @@ function setup(data) {
     field.parentNode.querySelector('span').textContent = label;
     field.append(new Option('All', ''), ...[...new Set(data.records.map(r => r[key]).filter(Boolean))].sort().map(v => new Option(v, v)));
   });
-  const chips = data.examples || [];
+  const chips = (data.examples || []).filter(example =>
+    [...lookup.values()].some(value => value.includes(normalize(example))));
   ids('quick').hidden = !chips.length;
   chips.forEach(example => {
     const button = node('button', example);
     button.type = 'button';
-    button.addEventListener('click', () => { form.reset(); query.value = example; refresh(); });
+    button.setAttribute('aria-controls', 'records');
+    button.addEventListener('click', () => {
+      form.reset();
+      query.value = example;
+      refresh();
+      const status = ids('status');
+      status.focus({preventScroll:true});
+      status.scrollIntoView({block:'center'});
+    });
     ids('quick').append(button);
   });
+  const params = new URLSearchParams(location.search);
+  query.value = params.get('q') || '';
+  for (const [key, id] of [['scope','facet-a'], ['type','facet-b'], ['target','facet-c'], ['sort','sort']]) {
+    const field = ids(id);
+    if ([...field.options].some(option => option.value === params.get(key))) field.value = params.get(key);
+  }
   compareRecord = comparisonTool(data.records);
   form.hidden = false;
   refresh();
 }
 form.addEventListener('input', () => refresh());
 form.addEventListener('submit', event => { event.preventDefault(); refresh(); });
-ids('reset').addEventListener('click', () => { form.reset(); refresh(); query.focus(); });
+ids('clear-filters').addEventListener('click', () => { form.reset(); refresh(); query.focus(); });
 ids('export').addEventListener('click', exportCsv);
 ids('previous').addEventListener('click', () => { page--; refresh(false); ids('search-heading').scrollIntoView(); });
 ids('next').addEventListener('click', () => { page++; refresh(false); ids('search-heading').scrollIntoView(); });
-ids('detail-image').addEventListener('error', () => { ids('detail-image').hidden = true; });
-fetch(new URL('catalog.json', import.meta.url)).then(r => {
+ids('detail-image').addEventListener('error', () => { ids('detail-image').hidden = true; ids('preview-error').hidden = false; });
+fetch(new URL('catalog.json?v=2', import.meta.url)).then(r => {
   if (!r.ok) throw new Error('Index unavailable');
   return r.json();
 }).then(setup).catch(() => {

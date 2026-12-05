@@ -20,7 +20,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "The MAST archive supplies selected Hubble and Webb observations of six targets.",
+    "detail": "Weekly MAST queries sample Hubble and Webb observations in selected sky fields. Each record includes its check date.",
     "cadence": "Weekly"
   },
   "use_cases": [
