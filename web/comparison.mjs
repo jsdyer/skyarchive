@@ -9,6 +9,9 @@ export function comparisonTool(records) {
   const byId = new Map(records.map(r => [idOf(r), r]));
   const initial = ['hst_13926_07_wfc3_uvis_f502n', 'jw02739-o002_t001_miri_f770w'];
   for (const select of [left, right]) {
+    const missing = new Option('Choose another observation', '');
+    missing.hidden = missing.disabled = true;
+    select.append(missing);
     const groups = new Map();
     for (const record of records) {
       if (!groups.has(record.title)) {
@@ -21,6 +24,19 @@ export function comparisonTool(records) {
     }
   }
   function render(updateUrl = true) {
+    // The archive sample can change between checks. Never present a different
+    // observation as the one a shared link requested.
+    const incomplete = !left.value || !right.value;
+    for (const option of right.options) option.disabled = !option.value || option.value === left.value;
+    section.querySelector('.table-scroll').hidden = incomplete;
+    document.getElementById('pair-link').hidden = incomplete;
+    if (incomplete) {
+      section.querySelector('.bands').hidden = true;
+      document.getElementById('compare-status').textContent = !left.value && !right.value
+        ? 'Neither linked observation is in the current sample. Choose two observations to compare.'
+        : 'The ' + (!left.value ? 'first' : 'second') + ' linked observation is missing from the current sample. Choose a replacement to compare.';
+      return;
+    }
     if (left.value === right.value) {
       const alternative = records.find(r => r.title === byId.get(left.value).title && idOf(r) !== left.value)
         || records.find(r => idOf(r) !== left.value);
@@ -56,12 +72,14 @@ export function comparisonTool(records) {
     document.getElementById('compare-status').textContent = pair[0].title === pair[1].title
       ? 'Both observations are indexed under ' + pair[0].title + '.'
       : pair[0].title + ' compared with ' + pair[1].title + '.';
-    for (const option of right.options) option.disabled = option.value === left.value;
   }
   function restore() {
     const params = new URLSearchParams(location.hash.slice(1));
-    left.value = byId.has(params.get('compare')) ? params.get('compare') : (byId.has(initial[0]) ? initial[0] : idOf(records[0]));
-    right.value = byId.has(params.get('with')) ? params.get('with') : (byId.has(initial[1]) ? initial[1] : idOf(records[1]));
+    for (const [i, key] of ['compare', 'with'].entries()) {
+      const requested = params.get(key);
+      const fallback = byId.has(initial[i]) ? initial[i] : idOf(records[i]);
+      [left, right][i].value = requested ? (byId.has(requested) ? requested : '') : fallback;
+    }
     render(false);
     if (params.has('compare') || location.hash === '#compare') section.scrollIntoView();
   }
