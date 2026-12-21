@@ -14,6 +14,19 @@ For exoplanet papers and measurements, [compare the published masses of TRAPPIST
 
 Open Compare on any record or choose both observation IDs from the comparison table. The pair link retains the two IDs in the URL. The [Pillars of Creation study](https://coolcode.ca/skyarchive/pillars-of-creation/) lists six selected public Hubble programme 13926 and Webb programme 2739 products with dates, exposure times, wavelength ranges and original MAST links. The CSV export includes observation IDs, coordinates, metadata and product URLs for the filtered results.
 
+## Find overlapping wavelengths
+
+Choose the Pillars shortcut, select Hubble and enter **1.4** in Wavelength.
+Press Enter to move to the results or choose **Compare first two matches**.
+The WFC3/IR products overlap from 1.394 to 1.406 µm in the printed archive metadata.
+The comparison bars use one linear scale for both records. Very narrow ranges appear as ticks.
+A shared range does not establish that the pointings coincide or that a particular emission line was detected.
+
+A wavelength search includes both ends of each listed range, rounded to 0.001 µm.
+It skips missing ranges and reports how many were omitted.
+Clear wavelength to keep the rest of the search. The `um` address parameter restores
+a wavelength when a link is shared. CSV downloads follow the active filters.
+
 ## Build
 
 - `python3 scripts/build.py` queries the MAST Table Access Protocol service for bounded results, checks anonymous preview URLs, and writes `dist/`. A failed or smaller sample retains that field’s dated records from the checked-in snapshot. Other fields can still refresh. The build logs a warning and the page lists saved fields. The watchdog reads the oldest check date in `updated`. The newest check date is `checkedThrough`.

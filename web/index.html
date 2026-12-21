@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Find selected public Hubble and Webb observations. Compare instrument, exposure and wavelength coverage, then open the original MAST products.">
 <title>Hubble and Webb Observation Search · CoolCode</title>
-<link rel="stylesheet" href="style.css?v=2">
-<script src="app.mjs?v=2" type="module"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="app.mjs?v=3" type="module"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/skyarchive/">
 </head>
@@ -15,47 +15,79 @@
 <a class="skip" href="#main">Skip to search</a>
 <header class="dark">
   <nav class="wrap">
-    <a class="brand" href="https://coolcode.ca/"><b aria-hidden="true">&gt;_</b>CoolCode.ca</a>
-    <a class="nav-link" href="https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html" target="_blank" rel="noopener noreferrer">Search all of MAST ↗</a>
+    <a class="brand" href="https://coolcode.ca/">← CoolCode.ca</a>
+    <a class="nav-link" href="https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html" target="_blank" rel="noopener noreferrer">Search all of MAST <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 11 10 2M2 2H10V10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
   </nav>
-  <div class="wrap hero">
-    <div><h1>Sky <span>Archive</span></h1><p>Find selected public Hubble and Webb observations. Compare instrument, exposure and wavelength coverage, then open the original MAST products.</p></div>
-    <aside class="snapshot" aria-label="Index snapshot"><p>Source snapshot</p><strong id="coverage">Loading index…</strong><span id="updated"></span></aside>
+  <div class="wrap hero observatory">
+    <div class="masthead">
+      <p class="edition">Hubble + Webb</p>
+      <h1>Sky <span>Archive</span></h1>
+      <p class="lead">Explore selected telescope observations by target, exposure and wavelength. Open the original images and FITS files at MAST.</p>
+    </div>
+    <img class="mirror" src="./mirror.svg" width="510" height="214" alt="">
   </div>
+  <aside class="snapshot" aria-label="Index snapshot">
+    <div class="wrap"><strong id="coverage">Loading index…</strong><span id="updated"></span></div>
+  </aside>
 </header>
 <main id="main" class="wrap">
 <section aria-labelledby="search-heading">
   <div class="section-head"><h2 id="search-heading">Find an observation</h2><button type="button" id="export" disabled>Download CSV</button></div>
   <noscript>This explorer needs JavaScript to search. The official source is linked above.</noscript>
-  <p><a href="./pillars-of-creation/">Explore Hubble and Webb observations of the Pillars of Creation</a> · <a href="#compare">Compare two observations</a></p>
-  <p class="hint">Pick a shortcut or browse every field under Target. Open Details on a result for its telescope preview.</p>
-  <div id="quick" class="quick" role="group" aria-label="Example searches" hidden></div>
   <form id="filters" class="filters" role="search" hidden>
-    <label>Search<input id="query" type="search" placeholder="Try M31, Tarantula, or NIRCam" autocomplete="off"></label>
+    <label>Search<input id="query" type="search" placeholder="Try M31, Orion or NIRCam" autocomplete="off"></label>
     <label id="facet-a-label"><span>Telescope</span><select id="facet-a" aria-label="Primary filter"></select></label>
     <label id="facet-b-label"><span>Type</span><select id="facet-b" aria-label="Secondary filter"></select></label>
     <label id="facet-c-label"><span>Target</span><select id="facet-c" aria-label="Additional filter"></select></label>
     <label>Sort<select id="sort"><option value="recent">Newest first</option><option value="old">Oldest first</option><option value="title">Title A–Z</option></select></label>
     <button type="button" id="clear-filters">Reset</button>
+    <div class="wavelength">
+      <label for="um">Wavelength (µm)</label>
+      <input id="um" type="text" inputmode="decimal" autocomplete="off" placeholder="Any" maxlength="14" aria-describedby="band-note">
+      <div id="samples" role="group" aria-label="Example wavelengths in micrometres">
+        <button type="button" data-um="0.502">0.502</button>
+        <button type="button" data-um="1.4">1.4</button>
+        <button type="button" data-um="7.7">7.7</button>
+      </div>
+      <button type="button" id="all-bands" hidden>Clear wavelength</button>
+      <span id="band-note">Find ranges that include this value in micrometres.</span>
+      <button id="show-matches" type="submit">See matches</button>
+    </div>
   </form>
+  <div id="quick" class="quick" role="group" aria-label="Example searches" hidden></div>
+  <div class="guide">
+    <a href="./pillars-of-creation/">Explore Hubble and Webb observations of the Pillars of Creation</a>
+    <a href="#compare">Compare two observations</a>
+  </div>
+  <p class="hint">Shortcuts start a new search. Open Details for a telescope preview.</p>
+  <button id="pair-matches" type="button" hidden>Compare first two matches ↓</button>
   <p id="status" tabindex="-1" role="status" aria-live="polite">Loading source records…</p>
   <div id="records" class="records"></div>
   <nav class="pagination" id="pagination" aria-label="Result pages" hidden><button type="button" id="previous">← Previous</button><span id="page-label"></span><button type="button" id="next">Next →</button></nav>
+  <button type="button" class="to-search">Back to filters ↑</button>
 </section>
 <section id="compare" class="source-section" aria-labelledby="compare-heading" hidden>
   <h2 id="compare-heading">Compare two observations</h2>
   <p>Select two archive records to compare their observation dates, instruments, exposures and wavelength ranges. Pointing centres and fields of view can differ within a named target.</p>
   <div class="pair-fields"><label for="pair-left">First observation<select id="pair-left"></select></label><label for="pair-right">Second observation<select id="pair-right"></select></label></div>
   <p id="compare-status" role="status"></p>
+  <figure class="bands" hidden>
+    <h3>Wavelength coverage</h3>
+    <div id="band-chart"></div>
+    <figcaption id="overlap"></figcaption>
+  </figure>
   <div class="table-scroll" role="region" aria-label="Observation comparison" tabindex="0"><table><thead><tr><th>Archive field</th><th>First observation</th><th>Second observation</th></tr></thead><tbody></tbody></table></div>
   <p><a id="pair-link" href="#compare">Link to this comparison</a></p>
+  <button type="button" class="to-search">Back to filters ↑</button>
 </section>
 <section class="source-section" aria-labelledby="methods-heading">
   <h2 id="methods-heading">Coverage and sources</h2>
   <p>Use the MAST portal for an arbitrary name or coordinate search. We choose the sky fields and check MAST weekly for a sample of public observations with previews. A field can include nearby stars, background pointings or part of a larger object. Open Details for the archive’s target label and coordinates. Check source credit and product-specific rights before reusing data.</p>
   <p>For published exoplanet measurements, <a href="https://coolcode.ca/planetpapers/?planet=TRAPPIST-1%20e">compare estimates of the mass of TRAPPIST-1 e in Planet Papers</a>.</p>
+  <p>Wavelength searches include the endpoints printed in this index. These values are rounded to 0.001 µm. Coverage alone cannot establish that an object emits light at a particular wavelength.</p>
   <p id="method"></p>
   <ul id="sources"><li><a href="https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html" target="_blank" rel="noopener noreferrer">Official source documentation ↗</a></li></ul>
+  <p class="commitments" data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p>
 </section>
 <dialog id="detail" aria-labelledby="detail-title">
   <form method="dialog" class="dialog-close"><button aria-label="Close details">Close ×</button></form>

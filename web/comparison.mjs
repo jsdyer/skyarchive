@@ -1,3 +1,4 @@
+import {plotPair} from './bands.mjs';
 const idOf = r => r.fields['Observation ID'];
 const fieldNames = ['Observation ID', 'Telescope', 'Collection', 'Target label at MAST', 'Instrument',
   'Product type', 'Observation start (UTC)', 'Exposure', 'Wavelength range', 'Right ascension', 'Declination'];
@@ -26,6 +27,7 @@ export function comparisonTool(records) {
       right.value = idOf(alternative);
     }
     const pair = [byId.get(left.value), byId.get(right.value)];
+    plotPair(section, pair);
     const rows = fieldNames.map(key => {
       const tr = document.createElement('tr');
       const head = document.createElement('th');
@@ -69,8 +71,9 @@ export function comparisonTool(records) {
   right.addEventListener('change', () => render());
   window.addEventListener('hashchange', restore);
   restore();
-  return record => {
+  return (record, second) => {
     left.value = idOf(record);
+    if (second) right.value = idOf(second);
     render();
     section.scrollIntoView();
     right.focus({preventScroll:true});

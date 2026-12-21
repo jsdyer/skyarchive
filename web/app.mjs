@@ -1,4 +1,5 @@
-import {comparisonTool} from './comparison.mjs';
+import {comparisonTool} from './comparison.mjs?v=3';
+import {bandOf, wavelength, contains} from './bands.mjs';
 let compareRecord;
 const ids = id => document.getElementById(id);
 const form = ids('filters');
@@ -10,6 +11,7 @@ let visible = [];
 let lookup = new Map();
 const query = ids('query');
 const dialog = ids('detail');
+const um = ids('um');
 
 function node(tag, value, className) {
   const el = document.createElement(tag);
@@ -53,6 +55,7 @@ function details(record) {
 }
 function card(record) {
   const result = node('article', undefined, 'record');
+  if (record.a === 'Webb (JWST)') result.dataset.webb = '';
   result.append(node('p', record.kicker, 'kicker'), node('h3', record.title));
   if (record.summary) result.append(node('p', record.summary, 'para'));
   const facts = node('div', undefined, 'facts');
@@ -90,16 +93,29 @@ function refresh(resetPage = true) {
   for (const button of ids('quick').children) {
     button.setAttribute('aria-pressed', String(active === normalize(button.textContent)));
   }
+  const wave = wavelength(um.value);
+  const valid = wave !== undefined;
+  um.setAttribute('aria-invalid', String(!valid));
+  ids('all-bands').hidden = wave === null;
+  for (const choice of ids('samples').children) {
+    choice.setAttribute('aria-pressed', String(wave === Number(choice.dataset.um)));
+  }
   const url = new URL(location.href);
-  for (const [key, value] of [['q', query.value.trim()], ['scope', selections[0]],
+  for (const [key, value] of [['q', query.value.trim()], ['um', wave != null ? String(wave) : ''], ['scope', selections[0]],
       ['type', selections[1]], ['target', selections[2]], ['sort', sort === 'recent' ? '' : sort]]) {
     if (value) url.searchParams.set(key, value);
     else url.searchParams.delete(key);
   }
   if (url.href !== location.href) history.replaceState(null, '', url);
-  visible = catalog.records.filter(record =>
+  const candidates = catalog.records.filter(record =>
     (exactField ? designation(record.title) === exact : words.every(word => lookup.get(record).includes(word))) &&
     selections.every((value, index) => !value || value === record[facets[index]]));
+  const missing = wave != null ? candidates.filter(r => !bandOf(r)).length : 0;
+  ids('band-note').textContent = !valid ? 'Enter a positive number such as 1.4.' : wave === null
+    ? 'Find ranges that include this value in micrometres.'
+    : 'Includes the listed endpoints.' + (missing ? ' No range listed for '+missing+' of '+candidates.length+' records.' : '');
+  visible = wave === null ? candidates : candidates.filter(record => valid && contains(bandOf(record), wave));
+  ids('pair-matches').hidden = wave == null || visible.length < 2;
   visible.sort((a,b) => sort === 'title' ? a.title.localeCompare(b.title) :
     sort === 'old' ? (a.date || '9999').localeCompare(b.date || '9999') : (b.date || '').localeCompare(a.date || ''));
   const pages = Math.max(1, Math.ceil(visible.length / pageSize));
@@ -107,10 +123,12 @@ function refresh(resetPage = true) {
   const start = (page - 1) * pageSize;
   const end = Math.min(start + pageSize, visible.length);
   ids('records').replaceChildren(...visible.slice(start, end).map(card));
-  const subject = [...selections, query.value.trim()].filter(Boolean).join(' · ');
+  const subject = [...selections, query.value.trim(), wave != null ? wave + ' µm' : ''].filter(Boolean).join(' · ');
   const matches = visible.length === 1 ? '1 match' : visible.length.toLocaleString() + ' matches';
-  ids('status').textContent = visible.length ? `${subject ? subject + ' · ' : ''}${matches} · showing ${start + 1}–${end}` : 'No matches. Try another search or reset the filters.';
+  ids('status').textContent = !valid ? 'Enter a positive wavelength in micrometres or clear the wavelength.' : visible.length ? `${subject ? subject + ' · ' : ''}${matches} · showing ${start + 1}–${end}` : 'No matches. Try another search or reset the filters.';
   ids('export').disabled = visible.length === 0;
+  ids('show-matches').disabled = visible.length === 0;
+  ids('show-matches').textContent = visible.length ? 'See ' + matches + ' ↓' : 'No matches';
   ids('pagination').hidden = pages < 2;
   ids('page-label').textContent = `Page ${page} of ${pages}`;
   ids('previous').disabled = page === 1;
@@ -172,25 +190,52 @@ function setup(data) {
       form.reset();
       query.value = example;
       refresh();
-      const status = ids('status');
-      status.focus({preventScroll:true});
-      status.scrollIntoView({block:'center'});
+      jumpToResults();
     });
     ids('quick').append(button);
   });
   const params = new URLSearchParams(location.search);
   query.value = params.get('q') || '';
+  um.value = params.get('um') || '';
   for (const [key, id] of [['scope','facet-a'], ['type','facet-b'], ['target','facet-c'], ['sort','sort']]) {
     const field = ids(id);
     if ([...field.options].some(option => option.value === params.get(key))) field.value = params.get(key);
   }
-  compareRecord = comparisonTool(data.records);
   form.hidden = false;
   refresh();
+  compareRecord = comparisonTool(data.records);
 }
 form.addEventListener('input', () => refresh());
-form.addEventListener('submit', event => { event.preventDefault(); refresh(); });
+function jumpToResults() {
+  const status = ids('status');
+  status.focus({preventScroll:true});
+  status.scrollIntoView({block:'center'});
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  refresh();
+  jumpToResults();
+});
 ids('clear-filters').addEventListener('click', () => { form.reset(); refresh(); query.focus(); });
+ids('samples').addEventListener('click', e => {
+  if (!e.target.dataset.um) return;
+  um.value = e.target.dataset.um;
+  refresh();
+});
+ids('all-bands').addEventListener('click', () => {
+  um.value = '';
+  refresh();
+  um.focus();
+});
+ids('pair-matches').addEventListener('click', () => {
+  if (visible.length >= 2) compareRecord(visible[0], visible[1]);
+});
+for (const button of document.querySelectorAll('.to-search')) {
+  button.addEventListener('click', () => {
+    query.focus({preventScroll:true});
+    ids('search-heading').scrollIntoView();
+  });
+}
 ids('export').addEventListener('click', exportCsv);
 ids('previous').addEventListener('click', () => { page--; refresh(false); ids('search-heading').scrollIntoView(); });
 ids('next').addEventListener('click', () => { page++; refresh(false); ids('search-heading').scrollIntoView(); });
