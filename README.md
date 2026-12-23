@@ -10,6 +10,14 @@ For an arbitrary target name or coordinate, select **Search all of MAST** and en
 
 For exoplanet papers and measurements, [compare the published masses of TRAPPIST-1 e](https://coolcode.ca/planetpapers/?planet=TRAPPIST-1%20e).
 
+## NEOSSat science observations
+
+[Browse a separate Canadian selection](https://coolcode.ca/skyarchive/neossat/). Compare two Didymos exposures taken on September 19, 2022 under different proposal codes. Filter by target, observation ID, title or proposal code, then download the matches as CSV. The complete [metadata index](https://coolcode.ca/skyarchive/neossat/observations.json) covers 21 selected images, 20 target labels and 12 proposal codes. Counts in this selection cannot establish proposal outcomes, time allocations or total exposure. No files are downloaded from the external archive until a visitor follows a link.
+
+This selection is independent of the weekly MAST sample. On 2026-12-23 we checked public science products in the [Canadian Astronomy Data Centre NEOSSat collection](https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/neossat/) against the actual FITS primary headers. The [Canadian Space Agency record](https://open.canada.ca/data/en/dataset/9ae3e718-8b6d-40b7-8aa4-858f00e84b30) lists the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Credit the mission and participating institutions listed on the observation page.
+
+To recheck the selection, download the `fits_url` files from the JSON to an empty directory outside the repository. Run `python3 scripts/neossat.py YYYY-MM-DD /path/to/fits` with the review date. Compare target, proposal ID and title, observation ID, actual exposure, UTC start time and size with CADC's CAOM records before committing. Use the science observations' `cord` products. The importer reads the mission's short primary-header fields only. No FITS images are published here.
+
 ## Comparing observations
 
 Open Compare on any record or choose both observation IDs from the comparison table. The pair link retains the two IDs in the URL. The [Pillars of Creation study](https://coolcode.ca/skyarchive/pillars-of-creation/) lists six selected public Hubble programme 13926 and Webb programme 2739 products with dates, exposure times, wavelength ranges and original MAST links. The CSV export includes observation IDs, coordinates, metadata and product URLs for the filtered results.

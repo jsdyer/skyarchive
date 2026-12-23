@@ -1,0 +1,25 @@
+.hero .edition { color:var(--gold); font:700 .8rem/1.4 var(--mono); letter-spacing:.07em; text-transform:uppercase; margin:0 0 .4rem }
+.filters { grid-template-columns:2fr 1fr auto }
+.quick { margin-top:1rem }
+.quick span, #summary { color:var(--muted); font-size:.92rem }
+#summary { font-family:var(--mono) }
+.table-scroll { border-radius:.5rem; border:1px solid var(--line) }
+.table-scroll small { display:block; color:var(--muted); font-weight:400; font-size:.86rem }
+.table-scroll th:first-child { min-width:12rem }
+.table-scroll th:last-child { min-width:11rem }
+.table-scroll th:nth-child(3) { min-width:6rem }
+.table-scroll td:nth-child(3) { white-space:nowrap; font-variant-numeric:tabular-nums }
+.table-scroll td a { font-family:var(--mono); font-size:.87rem }
+.table-scroll tr:hover { background:var(--wash) }
+@media(max-width:48rem) {
+  .filters { grid-template-columns:1fr auto }
+  .table-scroll { border:0 }
+  .table-scroll table { background:transparent }
+  .table-scroll thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .table-scroll tbody { display:grid; gap:.7rem }
+  .table-scroll tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; background:white; border:1px solid var(--line); padding:.4rem .65rem; border-radius:.45rem }
+  .table-scroll tbody th, .table-scroll tbody td { font-size:.95rem; border:0; padding:.38rem 0 }
+  .table-scroll td:nth-child(2), .table-scroll td:last-child { grid-column:1/-1 }
+  .table-scroll td:nth-child(3) { grid-column:2; grid-row:1; font-weight:bold; color:var(--accent) }
+  .table-scroll th:first-child { min-width:0 }
+}

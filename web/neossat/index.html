@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Find Canadian NEOSSat observations by target and proposal code. Compare actual exposure times, download the matching metadata and open public FITS files at CADC.">
+<title>NEOSSat observations · Sky Archive</title>
+<link rel="canonical" href="https://coolcode.ca/skyarchive/neossat/">
+<link rel="stylesheet" href="../style.css?v=3">
+<link rel="stylesheet" href="./observations.css">
+<script src="./observations.mjs" type="module"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body class="skyarchive" data-tool-id="skyarchive">
+<a class="skip" href="#main">Skip to observations</a>
+<header class="dark">
+  <nav class="wrap">
+    <a class="brand" href="../">← Sky Archive</a>
+    <a href="#sources">About the selection</a>
+  </nav>
+  <div class="wrap hero">
+    <p class="edition">Canadian Space Agency · DRDC</p>
+    <h1>NEOSSat observations</h1>
+    <p>Find the proposal code on an actual image, compare exposure times and open the original FITS file at the Canadian Astronomy Data Centre.</p>
+  </div>
+  <aside class="snapshot"><div class="wrap">
+    <strong id="coverage">Selected science exposures</strong><span id="checked"></span>
+  </div></aside>
+</header>
+<main class="wrap" id="main">
+  <section aria-labelledby="observations">
+    <div class="section-head">
+      <h2 id="observations">Find a record</h2>
+      <button type="button" id="export" disabled>Download matches as CSV</button>
+    </div>
+    <form id="search" class="filters" role="search" hidden>
+      <label>Target, title or observation ID
+        <input type="search" id="query" placeholder="Try Didymos or 3I" maxlength="120" autocomplete="off">
+      </label>
+      <label>Proposal code
+        <select id="project"><option value="">All codes</option></select>
+      </label>
+      <button id="clear" type="button">Reset</button>
+    </form>
+    <div class="quick" id="example" hidden>
+      <button type="button">Compare Didymos</button>
+      <span>Two proposals recorded this target on the same day.</span>
+    </div>
+    <noscript>Enable JavaScript to search, or <a href="./observations.json">open the metadata as JSON</a>.</noscript>
+    <p id="summary" role="status"></p>
+    <div class="table-scroll" id="matches" hidden>
+      <table>
+        <thead><tr><th scope="col">Target and start (UTC)</th><th scope="col">Proposal</th>
+          <th scope="col">Exposure</th><th scope="col">CADC image file</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="sources" class="source-section">
+    <h2>About the selection</h2>
+    <p>These are selected public science images, one per chosen target and proposal pair. The archive can contain many more exposures. Counts cannot tell you how much time a team requested, received or used.</p>
+    <p>Target names and proposal codes come from the image headers. We show the actual exposure duration in seconds. The CSV preserves the original proposal titles and observation IDs, UTC start times and file URLs.</p>
+    <p>Filters run locally. Opening an image link contacts the <a href="https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/neossat/">Canadian Astronomy Data Centre (CADC)</a> and may download a FITS file. Use a FITS viewer to inspect it. No images are hosted here.</p>
+    <p>Based on data from NEOSSat, a joint mission of the Canadian Space Agency (CSA) and Defence Research and Development Canada (DRDC), with contributions from Microsat Systems Canada Inc., the University of Calgary, Bishop’s University and the National Research Council of Canada.</p>
+    <p><a href="https://open.canada.ca/data/en/dataset/9ae3e718-8b6d-40b7-8aa4-858f00e84b30">CSA open data record</a> ·
+      <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a> ·
+      <a href="./observations.json">All metadata (JSON)</a></p>
+  </section>
+</main>
+<footer class="dark"><div class="wrap">
+  <a href="../">Hubble and Webb</a><a href="https://coolcode.ca/">CoolCode.ca</a>
+  <a href="/report/?tool=skyarchive">Report an issue</a>
+</div></footer>
+</body>
+</html>

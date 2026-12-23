@@ -1,0 +1,215 @@
+{
+  "checked": "2026-12-23",
+  "records": [
+    {
+      "observation_id": "NEOS_SCI_2026005074010",
+      "target": "TOI4568.01",
+      "proposal_id": "C10P004",
+      "proposal_title": "EXOCOP",
+      "start_utc": "2026-01-05T07:40:10.082Z",
+      "exposure_s": 0.2003,
+      "bytes": 1074240,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2026005074010_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2026004122638",
+      "target": "210P",
+      "proposal_id": "C10P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2026-01-04T12:26:38.245Z",
+      "exposure_s": 120.0289,
+      "bytes": 4345920,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2026004122638_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2026002071403",
+      "target": "TCrB",
+      "proposal_id": "C10P003",
+      "proposal_title": "THE_IMPENDING_ERUPTION_OF_TCRB",
+      "start_utc": "2026-01-02T07:14:03.054Z",
+      "exposure_s": 5.0015,
+      "bytes": 4207680,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2026002071403_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2026002050759",
+      "target": "3I",
+      "proposal_id": "C10P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2026-01-02T05:07:59.053Z",
+      "exposure_s": 15.004,
+      "bytes": 4219200,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2026002050759_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2026001002151",
+      "target": "TYC88304101",
+      "proposal_id": "C10P002",
+      "proposal_title": "REVISIT_OF_TYC88304101",
+      "start_utc": "2026-01-01T00:21:51.054Z",
+      "exposure_s": 23.0058,
+      "bytes": 4230720,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2026001002151_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2025070042645",
+      "target": "TIC308211363.01",
+      "proposal_id": "C8P003",
+      "proposal_title": "ORACLE",
+      "start_utc": "2025-03-11T04:26:45.478Z",
+      "exposure_s": 45.0112,
+      "bytes": 1128960,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2025070042645_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2025002065631",
+      "target": "GD135",
+      "proposal_id": "C8P004",
+      "proposal_title": "CONFIRMING_VARIABLITY_OF_WDS",
+      "start_utc": "2025-01-02T06:56:31.606Z",
+      "exposure_s": 30.0075,
+      "bytes": 1111680,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2025002065631_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2025001110839",
+      "target": "objectTCrB",
+      "proposal_id": "C8P006",
+      "proposal_title": "NEOSSAT_OBSERVATIONS_OF_TCRB",
+      "start_utc": "2025-01-01T11:08:39.058Z",
+      "exposure_s": 5.0015,
+      "bytes": 4207680,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2025001110839_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2025001000009",
+      "target": "VZZPsc",
+      "proposal_id": "C8P004",
+      "proposal_title": "CONFIRMING_VARIABLITY_OF_WDS",
+      "start_utc": "2025-01-01T00:00:09.489Z",
+      "exposure_s": 30.0075,
+      "bytes": 1108800,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2025001000009_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2024172205611",
+      "target": "N00npgw",
+      "proposal_id": "C7P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2024-06-20T20:56:11.055Z",
+      "exposure_s": 100.0244,
+      "bytes": 4320000,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2024172205611_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2024172185113",
+      "target": "A117ye4",
+      "proposal_id": "C7P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2024-06-20T18:51:13.053Z",
+      "exposure_s": 100.0244,
+      "bytes": 4322880,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2024172185113_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2024152040655",
+      "target": "2021-S3",
+      "proposal_id": "C7P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2024-05-31T04:06:55.054Z",
+      "exposure_s": 120.0291,
+      "bytes": 4345920,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2024152040655_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2024152032410",
+      "target": "2022-S4",
+      "proposal_id": "C7P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2024-05-31T03:24:10.053Z",
+      "exposure_s": 120.0291,
+      "bytes": 4345920,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2024152032410_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2024152030720",
+      "target": "479P",
+      "proposal_id": "C7P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2024-05-31T03:07:20.130Z",
+      "exposure_s": 65.0159,
+      "bytes": 4279680,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2024152030720_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2024150170235",
+      "target": "TOI5375.01",
+      "proposal_id": "C7P006",
+      "proposal_title": "CHARACTERIZATION_OF_AN_EXOPLANET_CANDIDATE_AROUND_TOI5375",
+      "start_utc": "2024-05-29T17:02:35.054Z",
+      "exposure_s": 120.0291,
+      "bytes": 432000,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2024150170235_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2022262084700",
+      "target": "Didymos",
+      "proposal_id": "C4P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2022-09-19T08:47:00.054Z",
+      "exposure_s": 120.0293,
+      "bytes": 4345920,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2022262084700_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2022262053604",
+      "target": "Didymos",
+      "proposal_id": "C4P005",
+      "proposal_title": "A_SURVEY_OF_TRANSITING_EXOPLANET_SYSTEMS_WITH_NEOSSAT",
+      "start_utc": "2022-09-19T05:36:04.105Z",
+      "exposure_s": 15.0049,
+      "bytes": 1091520,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2022262053604_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2022259174900",
+      "target": "118P",
+      "proposal_id": "C4P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2022-09-16T17:49:00.054Z",
+      "exposure_s": 120.0292,
+      "bytes": 4345920,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2022259174900_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2022258011017",
+      "target": "2017-K2",
+      "proposal_id": "C4P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2022-09-15T01:10:17.054Z",
+      "exposure_s": 120.0292,
+      "bytes": 4345920,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2022258011017_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2022257233657",
+      "target": "73P",
+      "proposal_id": "C4P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2022-09-14T23:36:57.053Z",
+      "exposure_s": 120.0292,
+      "bytes": 4345920,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2022257233657_cord.fits"
+    },
+    {
+      "observation_id": "NEOS_SCI_2020296000124",
+      "target": "Phaethon",
+      "proposal_id": "C2P001",
+      "proposal_title": "MORPHOLOGY_AND_ASTROMETRY_OF_NEAR-SUN_COMETS_AND_UNUSUAL_ASTEROIDS",
+      "start_utc": "2020-10-22T00:01:24.145Z",
+      "exposure_s": 45.0115,
+      "bytes": 4409280,
+      "fits_url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/raven/files/cadc:NEOSSAT/NEOS_SCI_2020296000124_cord.fits"
+    }
+  ]
+}

@@ -117,6 +117,26 @@ def main():
                 for width,height in [(1280,900),(390,844),(320,700)]:
                     page.set_viewport_size({'width':width,'height':height})
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'horizontal overflow at {width}px'
+                page.goto(f'http://127.0.0.1:{server.server_port}/{SLUG}/')
+                page.locator('a[href="./neossat/"]').click()
+                expect(page.locator('#summary')).to_contain_text('21 records')
+                for width in (320, 1280):
+                    page.set_viewport_size({'width': width, 'height': 840})
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                    page.click('#example button')
+                    expect(page.locator('tbody tr')).to_have_count(2)
+                    page.select_option('#project', 'C4P005')
+                    expect(page.locator('tbody tr')).to_have_count(1)
+                    expect(page.locator('tbody a')).to_have_attribute('href',re.compile('2022262053604_cord.fits$'))
+                    with page.expect_download() as download:
+                        page.click('#export')
+                    with download.value.path().open() as data:
+                        matches = list(csv.DictReader(data))
+                    assert len(matches) == 1 and matches[0]['exposure_s'] == '15.0049'
+                    page.fill('#query', 'xyz-no-match')
+                    assert page.is_disabled('#export')
+                    page.click('#clear')
+                    expect(page.locator('tbody tr')).to_have_count(21)
                 assert not errors,errors
                 assert not failed,failed
                 browser.close()
